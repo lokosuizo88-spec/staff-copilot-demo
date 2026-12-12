@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Copilot · Demo jugable con datos ficticios</title>
+<style>
+:root{
+  --bg:#f3eee4; --paper:#fffdf8; --ink:#1c2632; --soft:#5b6673; --line:#ddd3c1;
+  --navy:#16263a; --navy2:#22374f; --brass:#b9812a; --brass-soft:#f6e9cf;
+  --ok:#1d7558; --ok-soft:#e1f1ea; --bad:#b03c2b; --bad-soft:#fae6e1;
+  --pend:#8a6410; --pend-soft:#fbefcf; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+.top{background:var(--navy);color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:Georgia,serif;font-size:18px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#b9c6d6}
+.flag{background:var(--brass);color:#1b1304;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;letter-spacing:.3px;text-transform:uppercase}
+.disclaimer{background:var(--navy2);color:#d5deea;font-size:12.5px;padding:6px 20px;text-align:center}
+
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;padding:11px 18px;font-weight:600;min-height:44px}
+.btn:hover{background:var(--navy2)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:#ece5d6}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:#1b1304}
+.btn.small{padding:7px 12px;min-height:36px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--soft)}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--brass);font-weight:700}
+
+/* intro */
+.intro{max-width:760px;margin:24px auto}
+.intro h1{font-size:34px;margin:6px 0 12px}
+.intro ol{padding-left:20px;margin:14px 0}
+.intro li{margin:6px 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.fact{background:#f7f1e4;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.fact b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--soft)}
+
+/* shift */
+.shiftbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:14px}
+.shiftbar h1{font-size:24px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.inbox{display:flex;flex-direction:column;gap:10px}
+.inc{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:block;width:100%;color:inherit}
+.inc[aria-current="true"]{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--navy)}
+.inc .t{font-size:12px;color:var(--soft)}
+.inc .n{font-weight:700;display:block;margin:2px 0}
+.inc.waiting{border-style:dashed;background:transparent;color:var(--soft);cursor:default}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid transparent}
+.badge.new{background:#e4ebf4;color:#22416a}
+.badge.done{background:var(--ok-soft);color:var(--ok)}
+.badge.pend{background:var(--pend-soft);color:var(--pend)}
+.panel h2{font-size:24px;margin:4px 0 8px}
+.quote{border-left:4px solid var(--brass);background:#f8f2e5;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-style:italic}
+.quote small{display:block;font-style:normal;color:var(--soft);margin-top:4px}
+.hint{font-size:14px;color:var(--soft);margin:10px 0}
+.box{border-radius:10px;padding:12px 14px;margin:14px 0;border:1px solid}
+.box.bad{background:var(--bad-soft);border-color:#e3b3a9;color:#6e2216}
+.box.ok{background:var(--ok-soft);border-color:#b4d9c9;color:#0f4634}
+.box.pend{background:var(--pend-soft);border-color:#e6cf8c;color:#5b4208}
+.box.info{background:#e8eef6;border-color:#c1cfe2;color:#1f3554}
+.box b.h{display:block;margin-bottom:2px}
+.toast{margin-bottom:14px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid;white-space:nowrap}
+.tag.real{color:var(--ok);border-color:var(--ok);background:#fff}
+.tag.game{color:#5b4208;border-color:var(--brass);background:#fff}
+
+.plazas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.plaza{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-height:86px;color:inherit}
+.plaza:hover{border-color:var(--navy)}
+.plaza b{font-size:18px;display:block;font-family:Georgia,serif}
+.plaza span{font-size:13px;color:var(--soft);display:block}
+.plaza.rejected{border-color:var(--bad);background:var(--bad-soft)}
+.plaza.free{border-color:#9ccdb9}
+
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #bfb39c;border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.tl{margin:14px 0 4px;font-size:12px}
+.tl-row{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;margin:6px 0}
+.tl-track{position:relative;height:38px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tl-b{position:absolute;top:3px;bottom:3px;border-radius:6px;background:#c9d3df;color:#1f3554;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 2px}
+.tl-b.mine{background:rgba(255,255,255,.9);border:2px dashed var(--navy);color:var(--navy);font-weight:700;z-index:2}
+.tl-b.mine.saved{background:var(--ok-soft);border:2px solid var(--ok);color:var(--ok)}
+.tl-b.mine.rej{background:#f6d5cf;border:2px solid var(--bad);color:var(--bad)}
+.tl-closed{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(45deg,#e6ddcb,#e6ddcb 5px,#f3eee4 5px,#f3eee4 10px);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--soft)}
+.tl-now{position:absolute;top:0;bottom:0;width:2px;background:var(--brass);z-index:3}
+.tl-axis{position:relative;height:16px;color:var(--soft)}
+.tl-axis span{position:absolute;transform:translateX(-50%)}
+
+.closebar{margin-top:16px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+.closebar .count{font-size:14px;color:var(--soft);margin-bottom:6px;text-align:right}
+
+/* handover */
+.ho{max-width:820px;margin:0 auto}
+.ho-paper{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:0 8px 24px rgba(22,38,58,.08)}
+.ho-paper h1{font-size:28px}
+.ho-meta{font-size:14px;color:var(--soft);margin:6px 0 4px}
+.stamp{display:inline-block;border:1px solid var(--navy);color:var(--navy);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:6px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.sum div{flex:1 1 150px;border-radius:10px;padding:10px 14px;font-weight:700}
+.sum .a{background:var(--ok-soft);color:var(--ok)}
+.sum .b{background:var(--pend-soft);color:var(--pend)}
+.sum big{display:block;font-size:26px;font-family:Georgia,serif}
+.ho-sec{margin-top:18px}
+.ho-sec h3{font-size:17px;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:6px}
+.ho-sec ul{margin:0;padding-left:20px}
+.ho-sec li{margin:7px 0}
+.ho-sec li.changed{background:#fff3c9;border-radius:6px;padding:3px 6px;margin-left:-6px}
+.chg{font-size:11px;font-weight:700;background:var(--brass);color:#1b1304;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+details{margin-top:16px}
+pre{white-space:pre-wrap;background:#f7f1e4;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;margin:8px 0 0}
+.after{margin-top:18px}
+.after ul{padding-left:20px;margin:8px 0}
+footer{font-size:12px;color:var(--soft);text-align:center;padding:14px 20px 22px}
+
+@media (max-width:820px){
+  main{padding:14px}
+  .layout{grid-template-columns:1fr}
+  .inbox{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .inc{min-width:200px;flex:1 0 200px}
+  .card{padding:16px}
+  .intro h1{font-size:27px}
+  .facts{grid-template-columns:1fr}
+  .plazas{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  .closebar{grid-template-columns:1fr}
+  .closebar .count{text-align:left}
+  .closebar .btn{width:100%}
+  .ho-paper{padding:18px 16px}
+  .tl-row{grid-template-columns:52px 1fr}
+  .top{padding:10px 14px}
+}
+@media print{.top,.disclaimer,.noprint,footer{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Staff Copilot · demo jugable</b><span>Strauss Digital</span></div>
+  <div class="flag">Demo con datos ficticios</div>
+</header>
+<div class="disclaimer">Interfaz de demostración: no es una captura del producto real. Hotel, huéspedes, plazas y reservas son inventados.</div>
+<main id="app"></main>
+<footer>Demo con datos ficticios · Funciona sin conexión, sin cuentas y sin IA: todo son reglas ejecutadas en este archivo.</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Datos ficticios ---------- */
+var HOTEL='Hotel Quimera Azul (ficticio)';
+var T=function(s){var p=s.split(':');return (+p[0])*60+(+p[1]);};
+var F=function(n){return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2);};
+var NOW=T('17:05'), DUR=50, TL0=T('16:00'), TL1=T('22:00');
+var FR=function(s){return F(s)+'-'+F(s+DUR);};
+/* Franjas del spa de este hotel inventado: una por hora, de 10:00-10:50 a 20:00-20:50. */
+var FRANJA_MIN=T('10:00'), FRANJA_MAX=T('20:00');
+var BOOK=[{s:T('16:00'),r:'118'},{s:T('17:00'),r:'409'},{s:T('18:00'),r:'305'}];
+var PLAZAS=['P-05','P-07','P-12','P-14'];
+var META={
+  parking:{time:'16:40',name:'Plaza de parking ocupada',who:'Sra. Irene Valcárcel · hab. 214'},
+  lost:{time:'16:55',name:'Objeto perdido en el spa',who:'Personal de spa'},
+  spa:{time:'17:05',name:'Reserva de spa',who:'Sra. Irene Valcárcel · hab. 214'}
+};
+var ORDER=['parking','lost','spa'];
+
+/* ---------- Estado ---------- */
+var S;
+function fresh(){
+  return {
+    screen:'intro', active:'parking', toast:null,
+    arrived:{parking:true,lost:false,spa:false},
+    parking:{status:null,plaza:null,reject:null,rejPlaza:null,invalid:false},
+    lost:{status:null,result:null,lookup:false},
+    spa:{status:null,start:T('18:00'),reject:null},
+    note:'', prev:null
+  };
+}
+function returned(){return S.lost.result==='returned';}
+
+/* ---------- Reglas (las tres de rechazo existen en Staff Copilot) ---------- */
+function plazaInfo(id){
+  switch(id){
+    case 'P-05':return {label:'Ocupada · hab. 402',ok:false,why:'La plaza 5 ya está ocupada por el coche de la hab. 402, que se queda hasta mañana. Para usarla habría que liberarla o editar esa reserva.'};
+    case 'P-07':
+      if(returned()) return {label:'Libre · recién liberada',ok:true,free:true};
+      return {label:'Ocupada · hab. 118, salida hoy, sin liberar',ok:false,why:'La plaza 7 ya está ocupada por el coche del Sr. Ibarrola (hab. 118). Tenía salida hoy, pero el coche sigue ahí y nadie ha liberado la plaza. Mientras no se libere, no admite otro vehículo.'};
+    case 'P-12':return {label:'Libre',ok:true,free:true};
+    case 'P-14':return {label:'Ocupada desde hoy · hab. 510',ok:false,why:'La plaza 14 ya tiene un coche registrado desde hoy (hab. 510). Las fechas se solapan, así que no admite otro vehículo.'};
+  }
+}
+function checkSpa(start){
+  if(start<FRANJA_MIN||start>FRANJA_MAX) return 'El spa solo admite reservas en las franjas del hotel: una por hora, de '+FR(FRANJA_MIN)+' a '+FR(FRANJA_MAX)+'. La de '+FR(start)+' no existe.';
+  for(var i=0;i<BOOK.length;i++) if(BOOK[i].s===start) return 'La franja '+FR(start)+' del spa ya está ocupada por «Hab. '+BOOK[i].r+'».';
+  return null;
+}
+function freeSlots(){
+  var out=[];
+  for(var s=T('17:00');s<=FRANJA_MAX;s+=60) if(!checkSpa(s)) out.push(s);
+  return out;
+}
+function decided(){return ORDER.filter(function(k){return S[k].status;}).length;}
+function afterDecision(k){
+  var i=ORDER.indexOf(k), nx=ORDER[i+1];
+  if(nx && !S.arrived[nx]){
+    S.arrived[nx]=true; S.active=nx;
+    S.toast={kind:'info',text:'Nueva incidencia a las '+META[nx].time+': '+META[nx].name.toLowerCase()+'. La anterior queda guardada y puedes cambiarla cuando quieras.'};
+  }
+}
+function normalize(){
+  if(S.parking.plaza==='P-07' && !returned()){
+    S.parking.status=null; S.parking.plaza=null; S.parking.invalid=true;
+    S.toast={kind:'pend',text:'Al cambiar la decisión sobre la llave, la plaza 7 vuelve a estar ocupada: la hab. 214 ya no puede quedarse en ella. Revisa el aparcamiento.'};
+  }
+}
+
+/* ---------- Relevo (reglas, sin IA) ---------- */
+function buildHandover(){
+  var done=[],pend=[],info=[],p=S.parking,l=S.lost,s=S.spa,ret=returned();
+  // Parking
+  if(p.status==='done'){
+    if(p.plaza==='P-07'){
+      done.push('Parking · hab. 214 (Sra. Valcárcel): coche en la plaza 7, la que se le había prometido, una vez liberada.');
+    }else{
+      done.push('Parking · hab. 214 (Sra. Valcárcel): coche en la plaza 12. Se le había prometido la 7, que estaba ocupada.');
+      if(ret) info.push('La plaza 7 ha quedado libre. La hab. 214 sigue en la 12: si lo pide, se le puede cambiar.');
+    }
+  }else{
+    pend.push('Parking · hab. 214 (Sra. Valcárcel): SIN PLAZA ASIGNADA. El coche espera en la zona de carga y descarga. '+(ret?'La plaza 7 ya está libre: asígnasela.':'Única plaza libre ahora mismo: la 12.'));
+  }
+  if(ret){
+    done.push('Parking · plaza 7: liberada. El Sr. Ibarrola (hab. 118) ha retirado su coche tras recuperar la llave que perdió en el spa.');
+  }else{
+    var pista=l.result==='registered'
+      ? (l.lookup?' La llave anotada en objetos perdidos parece suya: tuvo el spa de 16:00 a 16:50.':' Hay una llave de coche anotada en objetos perdidos que podría ser suya.')
+      : (l.result==='unregistered'?' Hay una llave de coche sin anotar en el mostrador que podría ser suya.':'');
+    pend.push('Parking · plaza 7: sigue ocupada por el coche de la hab. 118 (Sr. Ibarrola), con salida prevista hoy y sin liberar.'+pista);
+  }
+  // Objeto perdido
+  if(l.result==='returned'){
+    done.push('Objeto perdido · llave de coche con llavero de corcho (taquilla 4 del spa): anotada y devuelta a su dueño, el Sr. Ibarrola (hab. 118).');
+  }else if(l.result==='registered'){
+    done.push('Objeto perdido · llave de coche con llavero de corcho (taquilla 4 del spa): anotada en objetos perdidos. Está en recepción.');
+    pend.push('Objeto perdido · llave de coche: falta localizar al dueño y devolvérsela. '+(l.lookup?'Probable dueño: hab. 118, que tuvo el spa de 16:00 a 16:50.':'Nadie la ha reclamado todavía.'));
+  }else{
+    pend.push('Objeto perdido · llave de coche con llavero de corcho, encontrada a las 16:55 en la taquilla 4 del spa: SIN ANOTAR. Está en el mostrador.');
+  }
+  // Spa
+  if(s.status==='done'){
+    done.push('Spa · hab. 214 (Sra. Valcárcel): reserva hoy en la franja '+FR(s.start)+'. Huésped informada.');
+  }else{
+    pend.push('Spa · hab. 214 (Sra. Valcárcel): reserva SIN CONFIRMAR. Pidió las 18:00 (franja ocupada) o las 21:00 (fuera de las franjas del spa). Franjas libres al cerrar el turno: '+freeSlots().map(FR).join(', ')+'. Llamar a la habitación para cerrar hora.');
+  }
+  var nDone=ORDER.filter(function(k){return S[k].status==='done';}).length;
+  var head=['RELEVO DE TURNO · '+HOTEL,'Recepción · turno de tarde (15:00–23:00) → turno de noche','Generado por reglas a partir de las decisiones del turno. Sin IA. Datos ficticios.'];
+  var note=S.note.replace(/\s+/g,' ').trim();
+  var txt=head.concat(['','RESUMEN: '+nDone+' de 3 incidencias resueltas · '+pend.length+' punto(s) pendiente(s)','','HECHO EN ESTE TURNO']);
+  txt=txt.concat(done.length?done.map(function(x){return '- '+x;}):['- Nada cerrado en este turno.']);
+  txt.push('','PENDIENTE PARA EL SIGUIENTE TURNO');
+  txt=txt.concat(pend.length?pend.map(function(x){return '- '+x;}):['- Nada pendiente de estas incidencias.']);
+  if(info.length){txt.push('','A TENER EN CUENTA');txt=txt.concat(info.map(function(x){return '- '+x;}));}
+  if(note){txt.push('','NOTA DEL RECEPCIONISTA','- '+note);}
+  return {done:done,pend:pend,info:info,note:note,nDone:nDone,text:txt.join('\n')};
+}
+
+/* ---------- Vistas ---------- */
+function e(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function badge(k){
+  var st=S[k].status;
+  if(st==='done') return '<span class="badge done">Resuelta</span>';
+  if(st==='pending') return '<span class="badge pend">'+(k==='lost'&&S.lost.result==='registered'?'Pendiente · anotada':'Pendiente')+'</span>';
+  return '<span class="badge new">Por decidir</span>';
+}
+function rejectBox(text){
+  return '<div class="box bad" role="alert" id="reject" tabindex="-1"><b class="h">No se puede: el sistema lo rechaza</b>'+e(text)+'<div style="margin-top:6px;font-size:14px;opacity:.85">Corrígelo aquí mismo y vuelve a intentarlo. <span class="tag real">Regla que existe en Staff Copilot</span></div></div>';
+}
+
+function viewIntro(){
+  return '<div class="intro card">'+
+    '<div class="kicker">Demo jugable · 5 minutos</div>'+
+    '<h1>Hoy llevas tú la recepción</h1>'+
+    '<p>Estás en el mostrador del <b>'+e(HOTEL)+'</b>. En el mismo turno te llegan tres incidencias que se cruzan entre sí. Tú decides qué hacer con cada una.</p>'+
+    '<div class="facts">'+
+      '<div class="fact"><b>Aparcamiento</b>Una huésped llega y la plaza que le prometieron está ocupada.</div>'+
+      '<div class="fact"><b>Objeto perdido</b>Aparece una llave de coche en el spa.</div>'+
+      '<div class="fact"><b>Spa</b>Piden una hora que ya está ocupada o cae fuera de horario.</div>'+
+    '</div>'+
+    '<ol>'+
+      '<li>Si una decisión no es válida, la demo te explica <b>por qué</b> y te deja corregirla en el momento.</li>'+
+      '<li>Puedes dejar algo pendiente para el siguiente turno.</li>'+
+      '<li>Al cerrar, se genera el <b>relevo</b> a partir de lo que has decidido. Cambia una decisión y el relevo cambia.</li>'+
+    '</ol>'+
+    '<p class="muted" style="font-size:14px">Demo con datos ficticios. Los rechazos siguen reglas que existen en Staff Copilot; la historia que une las incidencias y estas pantallas son del juego, no una captura del producto real. El relevo se compone con reglas, sin IA.</p>'+
+    '<button class="btn brass" data-a="start">Empezar el turno</button>'+
+  '</div>';
+}
+
+function viewParking(){
+  var p=S.parking,h='';
+  h+='<div class="kicker">16:40 · Aparcamiento</div><h2>La plaza prometida está ocupada</h2>';
+  h+='<div class="quote">«Me dijeron que tendría la plaza 7, pero hay un coche gris aparcado en ella. Estoy en doble fila.»<small>Sra. Irene Valcárcel · hab. 214 · matrícula DEMO-214</small></div>';
+  if(p.status==='done'){
+    h+='<div class="box ok"><b class="h">Decisión guardada</b>Hab. 214 en la plaza '+(+p.plaza.slice(2))+'.'+(p.plaza!=='P-07'&&!returned()?' La plaza 7 sigue ocupada y sin liberar: saldrá como pendiente en el relevo salvo que lo resuelvas.':'')+(p.plaza!=='P-07'&&returned()?' Novedad: la plaza 7 ha quedado libre. Si quieres dársela, cambia la decisión.':'')+'</div>';
+    h+='<button class="btn ghost" data-a="p-edit">Cambiar decisión</button>';
+    return h;
+  }
+  if(p.status==='pending'){
+    h+='<div class="box pend"><b class="h">Lo has dejado pendiente</b>El coche espera en la zona de carga y descarga, sin plaza asignada. Aparecerá así en el relevo.</div>';
+    h+='<button class="btn ghost" data-a="p-edit">Cambiar decisión</button>';
+    return h;
+  }
+  h+='<p class="hint">Elige una plaza para la hab. 214. Pulsa cualquiera: si no vale, verás el motivo.</p>';
+  if(p.invalid) h+='<div class="box pend">La hab. 214 ya no puede quedarse en la plaza 7: la llave no consta como devuelta y ese coche sigue ahí. Elige otra plaza o déjalo pendiente.</div>';
+  if(returned()) h+='<div class="box info">Novedad: el Sr. Ibarrola (hab. 118) ha retirado su coche y la plaza 7 está liberada.</div>';
+  h+='<div class="plazas">';
+  PLAZAS.forEach(function(id){var i=plazaInfo(id);
+    h+='<button class="plaza'+(p.rejPlaza===id?' rejected':'')+(i.free?' free':'')+'" data-a="p-try" data-v="'+id+'"><b>Plaza '+(+id.slice(2))+'</b><span>'+e(i.label)+'</span></button>';
+  });
+  h+='</div>';
+  if(p.reject) h+=rejectBox(p.reject);
+  h+='<div class="row"><button class="btn ghost" data-a="p-pend">Dejar pendiente para el siguiente turno</button></div>';
+  return h;
+}
+
+function viewLost(){
+  var l=S.lost,h='';
+  h+='<div class="kicker">16:55 · Objeto perdido</div><h2>Una llave de coche en el spa</h2>';
+  h+='<div class="quote">«Hemos encontrado esto en la taquilla 4 al recoger. Te lo dejo en el mostrador.»<small>Personal de spa · llave de coche con llavero de corcho</small></div>';
+  if(l.status){
+    if(l.result==='returned') h+='<div class="box ok"><b class="h">Decisión guardada</b>Llave anotada en objetos perdidos y devuelta al Sr. Ibarrola (hab. 118). Ya ha podido retirar su coche y la plaza 7 queda liberada.</div>';
+    else if(l.result==='registered') h+='<div class="box pend"><b class="h">Anotada, sin devolver</b>La llave consta en objetos perdidos y saldrá en el relevo. '+(l.lookup?'El probable dueño (hab. 118) queda escrito también.':'Nadie sabe todavía de quién es.')+'</div>';
+    else h+='<div class="box pend"><b class="h">Lo has dejado pendiente</b>La llave queda sin anotar en el mostrador. Aparecerá así en el relevo.</div>';
+    h+='<button class="btn ghost" data-a="l-edit">Cambiar decisión</button>';
+    return h;
+  }
+  h+='<label class="f">¿De quién puede ser?</label>';
+  if(l.lookup) h+='<div class="box info"><b class="h">Lo que ves en las reservas de spa de hoy</b>La franja de 16:00 a 16:50 era de la hab. 118 (Sr. Tomás Ibarrola): el mismo huésped cuyo coche sigue en la plaza 7.<div style="margin-top:6px;font-size:14px"><span class="tag game">Parte del juego</span> La deducción la haces tú: Staff Copilot no cruza objetos perdidos con reservas.</div></div>';
+  else h+='<button class="btn ghost small" data-a="l-lookup">Mirar quién tuvo el spa justo antes</button>';
+  h+='<label class="f">¿Qué haces con la llave?</label>';
+  h+='<div class="row"><button class="btn" data-a="l-reg">Anotarla en objetos perdidos</button>'+
+     (l.lookup?'<button class="btn" data-a="l-ret">Anotarla y devolvérsela a la hab. 118</button>':'')+
+     '<button class="btn ghost" data-a="l-pend">Dejar pendiente sin anotar</button></div>';
+  return h;
+}
+function opt(v,cur,label){return '<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+e(label)+'</option>';}
+
+function pct(m){return ((m-TL0)/(TL1-TL0)*100).toFixed(3)+'%';}
+function wid(a,b){return ((b-a)/(TL1-TL0)*100).toFixed(3)+'%';}
+function timeline(){
+  var s=S.spa,h='<div class="tl" aria-hidden="true"><div class="tl-row"><div>Spa hoy</div><div class="tl-track">';
+  BOOK.forEach(function(b){h+='<div class="tl-b" style="left:'+pct(b.s)+';width:'+wid(b.s,b.s+DUR)+'">'+b.r+'</div>';});
+  h+='<div class="tl-closed" style="width:'+wid(FRANJA_MAX+DUR,TL1)+'">sin franja</div>';
+  h+='<div class="tl-now" style="left:'+pct(NOW)+'"></div>';
+  if(s.status!=='pending'){
+    var cls=s.status==='done'?' saved':(s.reject?' rej':'');
+    h+='<div class="tl-b mine'+cls+'" style="left:'+pct(s.start)+';width:'+wid(s.start,s.start+DUR)+'">214</div>';
+  }
+  h+='</div></div><div class="tl-row"><div></div><div class="tl-axis">';
+  for(var t=TL0;t<=TL1;t+=60) h+='<span style="left:'+pct(t)+'">'+F(t).slice(0,2)+'h</span>';
+  h+='</div></div><div class="muted">Línea dorada: hora actual (17:05). Gris: habitaciones con reserva. Franjas de 50 min, una por hora; la última es 20:00-20:50.</div></div>';
+  return h;
+}
+function viewSpa(){
+  var s=S.spa,h='';
+  h+='<div class="kicker">17:05 · Spa</div><h2>Una hora de spa para la misma huésped</h2>';
+  h+='<div class="quote">«Con el lío del coche necesito un rato de spa. ¿Puede ser hoy a las 18:00? Y si no, ya tarde, a las 21:00.»<small>Sra. Irene Valcárcel · hab. 214</small></div>';
+  h+=timeline();
+  if(s.status==='done'){
+    h+='<div class="box ok"><b class="h">Reserva confirmada</b>Spa para la hab. 214 en la franja '+FR(s.start)+'.</div><button class="btn ghost" data-a="s-edit">Cambiar decisión</button>';
+    return h;
+  }
+  if(s.status==='pending'){
+    h+='<div class="box pend"><b class="h">Lo has dejado pendiente</b>La reserva queda sin confirmar. El relevo incluirá las franjas libres para que el siguiente turno llame a la huésped.</div><button class="btn ghost" data-a="s-edit">Cambiar decisión</button>';
+    return h;
+  }
+  h+='<label class="f" for="s-t">Franja</label><select id="s-t" data-c="s-start">';
+  for(var t=T('16:00');t<=T('21:00');t+=60) h+=opt(t,s.start,FR(t));
+  h+='</select>';
+  if(s.reject) h+=rejectBox(s.reject);
+  h+='<div class="row" style="margin-top:16px"><button class="btn" data-a="s-save">Confirmar reserva</button><button class="btn ghost" data-a="s-pend">Dejar pendiente para el siguiente turno</button></div>';
+  return h;
+}
+
+function viewShift(){
+  var h='<div class="shiftbar"><h1>Recepción · turno de tarde</h1><span class="muted">'+e(HOTEL)+' · 15:00–23:00</span></div>';
+  if(S.toast) h+='<div class="box '+S.toast.kind+' toast" role="status">'+e(S.toast.text)+'</div>';
+  h+='<div class="layout"><nav class="inbox" aria-label="Incidencias del turno">';
+  ORDER.forEach(function(k,i){
+    if(!S.arrived[k]){h+='<div class="inc waiting"><span class="t">Incidencia '+(i+1)+'</span><span class="n">Aún no ha llegado</span><span class="t">Decide la anterior para seguir</span></div>';return;}
+    h+='<button class="inc" data-a="open" data-v="'+k+'" aria-current="'+(S.active===k)+'"><span class="t">'+META[k].time+' · '+e(META[k].who)+'</span><span class="n">'+e(META[k].name)+'</span>'+badge(k)+'</button>';
+  });
+  h+='</nav><section class="panel card" aria-live="polite">'+({parking:viewParking,lost:viewLost,spa:viewSpa})[S.active]()+'</section></div>';
+  var n=decided();
+  h+='<div class="closebar card" style="padding:16px"><div><label class="f" for="note" style="margin-top:0">Nota libre para el relevo (opcional)</label><textarea id="note" data-i="note" maxlength="300" placeholder="Algo que el siguiente turno deba saber">'+e(S.note)+'</textarea></div>'+
+     '<div><div class="count">'+n+' de 3 incidencias con decisión'+(n<3?' · decide o deja pendientes las que faltan':'')+'</div><button class="btn brass" data-a="close"'+(n<3?' disabled':'')+'>Cerrar turno y generar relevo</button></div></div>';
+  return h;
+}
+
+function viewHandover(){
+  var H=buildHandover(), prev=S.prev;
+  function li(x){var ch=prev&&prev.indexOf(x)<0;return '<li'+(ch?' class="changed"':'')+'>'+e(x)+(ch?'<span class="chg">cambiado</span>':'')+'</li>';}
+  function sec(title,arr,empty){return '<div class="ho-sec"><h3>'+title+'</h3><ul>'+(arr.length?arr.map(li).join(''):'<li class="muted">'+empty+'</li>')+'</ul></div>';}
+  var h='<div class="ho">';
+  if(prev) h+='<div class="box info noprint" role="status">Relevo regenerado con tus cambios. Las líneas nuevas o modificadas respecto al anterior están resaltadas.</div>';
+  h+='<div class="ho-paper" id="handover"><div class="kicker">Relevo de turno</div><h1>'+e(HOTEL)+'</h1>'+
+     '<div class="ho-meta">Recepción · turno de tarde (15:00–23:00) → turno de noche</div>'+
+     '<span class="stamp">Generado por reglas · sin IA · datos ficticios</span>'+
+     '<div class="sum"><div class="a"><big>'+H.nDone+' de 3</big>incidencias resueltas</div><div class="b"><big>'+H.pend.length+'</big>punto(s) pendiente(s)</div></div>'+
+     sec('Hecho en este turno',H.done,'Nada cerrado en este turno.')+
+     sec('Pendiente para el siguiente turno',H.pend,'Nada pendiente de estas incidencias.')+
+     (H.info.length?sec('A tener en cuenta',H.info,''):'')+
+     (H.note?sec('Nota del recepcionista',[H.note],''):'')+
+     '</div>';
+  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-a="back">Volver al turno y cambiar una decisión</button><button class="btn ghost" data-a="copy">Copiar relevo como texto</button><button class="btn ghost" data-a="restart">Reiniciar la demo</button><span id="copied" class="muted" role="status"></span></div>';
+  h+='<details class="noprint"><summary>Ver el relevo en texto plano</summary><pre id="plain">'+e(H.text)+'</pre></details>';
+  h+='<div class="card after noprint"><h3>Qué es del producto y qué es del juego</h3>'+
+     '<p style="margin:10px 0 2px"><span class="tag real">Existe en Staff Copilot</span></p><ul>'+
+       '<li>Una plaza ocupada no admite otro coche hasta que se libera; liberar una plaza la deja disponible.</li>'+
+       '<li>El spa rechaza una franja ya ocupada o que no está entre las franjas del hotel.</li>'+
+       '<li>Los objetos perdidos se anotan y aparecen en el relevo.</li>'+
+       '<li>El relevo puede generarse sin IA y reúne pendientes, parking, spa y objetos perdidos.</li></ul>'+
+     '<p style="margin:10px 0 2px"><span class="tag game">Parte del juego</span></p><ul>'+
+       '<li>La historia que une las tres incidencias y deducir de quién es la llave.</li>'+
+       '<li>Los botones «dejar pendiente», la zona de carga y el marcado de líneas cambiadas.</li>'+
+       '<li>El diseño de estas pantallas y la redacción del relevo: no son una captura del producto real.</li></ul>'+
+     '<p class="muted" style="font-size:14px;margin:0">Demo con datos ficticios.</p></div>';
+  h+='</div>';
+  S._lines=H.done.concat(H.pend,H.info,H.note?[H.note]:[]);
+  S._text=H.text;
+  return h;
+}
+
+function render(focusReject){
+  var app=document.getElementById('app');
+  app.innerHTML=S.screen==='intro'?viewIntro():S.screen==='shift'?viewShift():viewHandover();
+  var cur=app.querySelector('.inbox .inc[aria-current="true"]'),ib=app.querySelector('.inbox');
+  if(cur&&ib&&ib.scrollWidth>ib.clientWidth) ib.scrollLeft=cur.offsetLeft-ib.offsetLeft-12;
+  if(focusReject){var r=document.getElementById('reject');if(r){r.focus();if(r.scrollIntoView)r.scrollIntoView({block:'nearest'});}}
+}
+
+/* ---------- Acciones ---------- */
+var A={
+  start:function(){S.screen='shift';},
+  open:function(v){S.active=v;},
+  'p-try':function(v){
+    var i=plazaInfo(v),p=S.parking;
+    if(!i.ok){p.reject=i.why;p.rejPlaza=v;return true;}
+    p.plaza=v;p.status='done';p.reject=null;p.rejPlaza=null;p.invalid=false;afterDecision('parking');
+  },
+  'p-pend':function(){var p=S.parking;p.status='pending';p.plaza=null;p.reject=null;p.rejPlaza=null;p.invalid=false;afterDecision('parking');},
+  'p-edit':function(){var p=S.parking;p.status=null;p.plaza=null;},
+  'l-lookup':function(){S.lost.lookup=true;},
+  'l-reg':function(){var l=S.lost;l.result='registered';l.status='pending';afterDecision('lost');},
+  'l-ret':function(){var l=S.lost;if(!l.lookup)return;l.result='returned';l.status='done';afterDecision('lost');},
+  'l-pend':function(){var l=S.lost;l.result='unregistered';l.status='pending';afterDecision('lost');},
+  'l-edit':function(){S.lost.status=null;},
+  's-save':function(){
+    var s=S.spa,why=checkSpa(s.start);
+    if(why){s.reject=why;return true;}
+    s.reject=null;s.status='done';afterDecision('spa');
+  },
+  's-pend':function(){var s=S.spa;s.status='pending';s.reject=null;afterDecision('spa');},
+  's-edit':function(){S.spa.status=null;},
+  close:function(){if(decided()===3){S.screen='handover';}},
+  back:function(){S.prev=S._lines||null;S.screen='shift';},
+  restart:function(){S=fresh();},
+  copy:function(){
+    var txt=S._text||'',msg=document.getElementById('copied');
+    function ok(){msg.textContent='Copiado.';}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      var done=false;try{done=document.execCommand('copy');}catch(err){}
+      document.body.removeChild(ta);
+      if(done) ok(); else{msg.textContent='No se pudo copiar automáticamente: abre «texto plano» y cópialo a mano.';}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fallback);}else fallback();
+    return 'norender';
+  }
+};
+var C={
+  's-start':function(v){S.spa.start=+v;S.spa.reject=null;}
+};
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-a]');if(!b||b.disabled) return;
+  var a=b.getAttribute('data-a');if(!A[a]) return;
+  if(a!=='copy') S.toast=null;
+  var r=A[a](b.getAttribute('data-v'));
+  if(r==='norender') return;
+  normalize();
+  render(r===true);
+  if(a==='close'||a==='back'||a==='restart'||a==='start') window.scrollTo(0,0);
+});
+document.addEventListener('change',function(ev){
+  var k=ev.target.getAttribute&&ev.target.getAttribute('data-c');if(!k||!C[k]) return;
+  C[k](ev.target.value);var id=ev.target.id;render();
+  var el=id&&document.getElementById(id);if(el) el.focus();
+});
+document.addEventListener('input',function(ev){
+  if(ev.target.getAttribute&&ev.target.getAttribute('data-i')==='note') S.note=ev.target.value;
+});
+
+S=fresh();
+render();
+})();
+</script>
+</body>
+</html>

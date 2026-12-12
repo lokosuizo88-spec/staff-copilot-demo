@@ -1,0 +1,19 @@
+STAFF COPILOT · DEMO JUGABLE (datos ficticios)
+
+Cómo abrirla:
+  1. Descomprime el ZIP.
+  2. Entra en la carpeta "staff-copilot-demo".
+  3. Doble clic en "index.html". Se abre en tu navegador.
+
+No necesita internet, servidor, instalación, cuentas ni claves.
+Todo está en ese único archivo. El relevo se genera con reglas, sin IA.
+Hotel, huéspedes, plazas y reservas son inventados. La interfaz es una
+maqueta para la demo, no una captura del producto real.
+
+Qué coincide con Staff Copilot (contrastado con el código del producto):
+  - Una plaza de parking ocupada no admite otro coche hasta liberarla.
+  - El spa rechaza una franja ocupada o fuera de las franjas del hotel.
+  - Los objetos perdidos se anotan y salen en el relevo.
+  - El relevo puede generarse sin IA.
+Qué es solo del juego: la historia que une las incidencias, deducir de
+quién es la llave, "dejar pendiente", la zona de carga y el diseño.
